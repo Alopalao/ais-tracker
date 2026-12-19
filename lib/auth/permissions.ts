@@ -1,0 +1,30 @@
+// Officer role matrix. The only place role rules live: pages, actions and the sidebar
+// all ask `can(role, capability)`. Inactive officers never get a session at all.
+import type { OfficerRole } from "../constants";
+
+const MATRIX = {
+  /** Overview, Students, Events (analytics), Calendar (read), Questions. */
+  viewDashboard: ["admin", "membership", "officer"],
+  /** Live event page and "Check in by name". The only thing a door helper can do. */
+  checkInByName: ["admin", "membership", "officer", "door_helper"],
+  /** Toggle Paid and other student edits. */
+  editStudents: ["admin", "membership"],
+  /** Create and edit events. */
+  editCalendar: ["admin", "officer"],
+  /** Mark member questions as forwarded to the speaker. */
+  forwardQuestions: ["admin", "membership", "officer"],
+  // Version 2 hooks (no UI yet):
+  fixCheckIns: ["admin", "membership"],
+  adjustPoints: ["admin", "membership"],
+  exportData: ["admin", "membership"],
+  manageOfficers: ["admin"],
+} as const satisfies Record<string, readonly OfficerRole[]>;
+
+export type Capability = keyof typeof MATRIX;
+
+export function can(role: OfficerRole, capability: Capability) {
+  return (MATRIX[capability] as readonly OfficerRole[]).includes(role);
+}
+
+/** Where an officer lands after sign-in. */
+export const homeFor = (role: OfficerRole) => (can(role, "viewDashboard") ? "/officer" : "/officer/live");

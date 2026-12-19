@@ -1,0 +1,48 @@
+"use client";
+import Link from "next/link";
+import { useActionState } from "react";
+import { registerAndCheckIn } from "@/lib/actions/member-auth";
+import { checkinPath } from "@/lib/actions/state";
+import { GENDERS, MAJORS, PRIVACY_LINE, SCHOOL_YEARS } from "@/lib/constants";
+import { Field, Input, Select } from "@/components/ui/Field";
+import { FormMessage } from "@/components/ui/FormMessage";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+
+/** First tap on a phone with no session: one short form, then straight in. */
+export function FirstTimeForm({ tag }: { tag: string }) {
+  const [state, action] = useActionState(registerAndCheckIn, null);
+  const signInHref = `/signin?next=${encodeURIComponent(checkinPath(tag))}`;
+  return (
+    <form action={action} className="space-y-4 rounded-card border border-line bg-white p-5">
+      <div>
+        <h2 className="text-lg font-semibold">First time here?</h2>
+        <p className="text-sm text-muted">Fill this in once. Next time, just tap and you're in.</p>
+      </div>
+      <input type="hidden" name="tag" value={tag} />
+      <Field label="Full name" htmlFor="full_name">
+        <Input id="full_name" name="full_name" autoComplete="name" required />
+      </Field>
+      <Field label="FIU email" htmlFor="fiu_email">
+        <Input id="fiu_email" name="fiu_email" type="email" inputMode="email" autoComplete="email" placeholder="you@fiu.edu" required />
+      </Field>
+      <Field label="Phone" htmlFor="phone">
+        <Input id="phone" name="phone" type="tel" autoComplete="tel" />
+      </Field>
+      <Field label="Major" htmlFor="major">
+        <Select id="major" name="major" options={MAJORS} placeholder="Choose your major" required defaultValue="" />
+      </Field>
+      <Field label="School year" htmlFor="school_year">
+        <Select id="school_year" name="school_year" options={SCHOOL_YEARS} placeholder="Choose your year" required defaultValue="" />
+      </Field>
+      <Field label="Gender (optional)" htmlFor="gender">
+        <Select id="gender" name="gender" options={GENDERS} placeholder="Skip" defaultValue="" />
+      </Field>
+      <p className="text-xs text-muted">{PRIVACY_LINE}</p>
+      <FormMessage state={state} />
+      <SubmitButton full pendingLabel="Checking you in…">Check me in</SubmitButton>
+      <p className="text-center text-sm">
+        <Link href={signInHref}>Already a member? Sign in with your FIU email</Link>
+      </p>
+    </form>
+  );
+}
