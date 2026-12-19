@@ -85,3 +85,9 @@ alter table officers    enable row level security;
 alter table check_ins   enable row level security;
 alter table sessions    enable row level security;
 alter table login_codes enable row level security;
+
+-- Only the server's secret key (service_role) may touch these tables.
+-- The public (publishable/anon) key gets no access at all.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+revoke all on all tables in schema public from anon, authenticated;
