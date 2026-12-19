@@ -1,100 +1,165 @@
-# AIS Tracker — test build
+# AIS Tracker (version 1)
 
-A barebones build of the AIS check-in app from the build spec. It tests:
+Members tap their phone on the NFC tag at the door, which opens `/checkin` and checks them in.
+Members see their points, benefits, calendar, history and questions. Officers get a dashboard
+with live check-in, students, event analytics, a calendar and speaker questions.
 
-- **Emails** through Resend: a welcome/confirm email on registration, and 6-digit sign-in codes.
-- **First tap**: a new phone scans a QR code, fills in the short form, and is checked in right away.
-- **Second event**: the same phone scans another event's QR code and is checked in with no form (a server-set HttpOnly cookie that lasts 400 days).
-- **Admin**: `aortegay@fiu.edu` signs in at `/admin` with an emailed code and sees events, attendees, live counts, breakdowns and the QR codes.
+**Stack:** Next.js 16 (App Router, TypeScript, Tailwind CSS 4) on Vercel · Supabase Postgres + Storage
+(+ Realtime, optional) · email through the club Gmail or Resend.
 
-QR codes stand in for the NFC tags. Both point at the same kind of link: `https://<site>/e/<event-slug>`.
+## Where things live
 
-## Stack
+Every tab and every major component has its own file.
 
-| Part | Tool | Notes |
-|---|---|---|
-| Website | Next.js 16 on **Vercel** | GitHub holds the code; Vercel runs it and redeploys on every push |
-| Database | **Supabase** (Postgres) | Row Level Security on, no policies: only the server key can read data |
-| Email | **Club Gmail** (or **Resend**) | Gmail is used when `GMAIL_USER` + `GMAIL_APP_PASSWORD` are set; otherwise Resend; with neither, emails print in the terminal (local dev) |
-
-Sign-in uses this app's own sessions table and email codes instead of Supabase Auth, so every email goes through Resend. Supabase's built-in email is limited to 2 messages an hour.
-
-## Pages
-
-| Path | Who | What |
-|---|---|---|
-| `/e/first-timer-test` | Member | Test event 1 (the QR code for first-timers) |
-| `/e/regular-test` | Member | Test event 2 (the QR code for returning members) |
-| `/me` | Member | Profile and check-in history, or sign in with a code on a new phone |
-| `/admin` | Officer | Events with live counts |
-| `/admin/events/<id>` | Officer | Attendees, first-timers vs returning, by major/year/gender, QR code |
-| `/admin/students` | Officer | All students, searchable, sorted by attendance |
-| `/admin/qr` | Officer | Both QR codes on one page, to show or print |
-
-## Set up (about 20 minutes)
-
-### 1. Supabase
-
-1. Create a project at supabase.com, using the club Gmail.
-2. **SQL Editor** → paste and run `supabase/schema.sql`, then `supabase/seed.sql`.
-   The seed adds the admin `aortegay@fiu.edu` and two test events, open from now for 30 days. Re-run `seed.sql` to reopen them later.
-3. **Project Settings → API**: copy the **Project URL** and the **service_role** secret key.
-
-### 2. Email: club Gmail (recommended)
-
-1. Sign in to the club Gmail → myaccount.google.com → **Security** → turn on **2-Step Verification**.
-2. Same page → **App passwords** (or go to myaccount.google.com/apppasswords) → name it "AIS Tracker" → **Create**. Copy the 16-letter password.
-3. Set `GMAIL_USER` (the club Gmail address) and `GMAIL_APP_PASSWORD` (that password) locally and in Vercel.
-
-This delivers to any address, about 500 emails a day. Skip the Resend step below unless the club gets its own domain.
-
-### 2b. Email: Resend (optional, needs a domain)
-
-1. Create an account at resend.com → **API Keys** → create a key.
-2. **Important:** until you verify a domain, Resend sends only from `onboarding@resend.dev` and **only to the email address that owns the Resend account**. For this test, the easiest route is to sign up for Resend with `aortegay@fiu.edu` and use that same address as the test student too. Students and officers are separate accounts, so that works.
-   To email anyone else, verify a domain under **Domains** and set `EMAIL_FROM` to an address on it.
-
-### 3. GitHub
-
-```bash
-cd ais-tracker
-git remote add origin https://github.com/<you-or-club>/ais-tracker.git
-git push -u origin main
+```
+app/
+  checkin/page.tsx              NFC tag URL: /checkin?tag=<id>
+  signin/page.tsx               member sign-in on a new phone (emailed code)
+  (member)/                     member area, bottom tab bar (layout.tsx)
+    page.tsx                    Home
+    calendar/page.tsx           Calendar
+    history/page.tsx            History
+    questions/page.tsx          My questions
+    profile/page.tsx            Profile
+    events/[id]/page.tsx        Event detail + Ask the speaker
+  officer/login/page.tsx        officer sign-in
+  officer/(dash)/               officer area, sidebar (layout.tsx)
+    page.tsx                    Overview
+    live/page.tsx               Live event
+    students/page.tsx, [id]/    Students, student detail
+    events/page.tsx, [id]/      Past events, event analytics
+    calendar/page.tsx           Month grid
+    calendar/new, [id], [id]/edit   Create, detail, edit
+    questions/page.tsx          Next event's questions
+  api/events/[id]/ics/route.ts  "Add to my calendar" download
+components/
+  ui/        Card, Button, Chip, StatTile, ProgressBar, BarList, Field, ...
+  checkin/   FirstTimeForm, CheckInSuccess, UpNextCard, NoEventOpen, UnpaidNote
+  member/    BottomTabBar, PointsCard, BenefitsList, QuestionForm, ProfileForm, ...
+  officer/   Sidebar, MonthGrid, EventForm, CheckInByName, LiveRefresher, StudentsTable, ...
+  auth/      CodeSignInForm (shared), MemberSignIn, OfficerSignIn
+lib/
+  auth/permissions.ts   officer role matrix (the only place role rules live)
+  actions/*.ts          server actions, one file per area, all validated with zod
+  data/*.ts             database reads/writes, one file per area
+  server/*.ts           Supabase client, cookie sessions, emailed codes, email, Storage
+  constants.ts          dropdown values (match the database enums)
+  format.ts             dates in Miami time
+supabase/
+  migrations/           schema (4 files), applied in order
+  seed.sql              sample data
 ```
 
-Create the empty repository on github.com first (private is fine). `.env` is git-ignored, so keys never reach GitHub.
+## How access works
 
-### 4. Vercel
+The browser never talks to the database. Every read and write goes through the Next.js server
+with the secret key, after the server has checked who is signed in:
 
-1. vercel.com → **Add New → Project** → import the GitHub repository.
-2. Add these **Environment Variables** (see `.env.example`):
-   - `GMAIL_USER` and `GMAIL_APP_PASSWORD` (or `RESEND_API_KEY` and `EMAIL_FROM`)
-   - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `RESEND_API_KEY`
-   - `EMAIL_FROM`: `AIS Tracker <onboarding@resend.dev>` until a domain is verified
-   - `ALLOWED_EMAIL_DOMAINS`: `fiu.edu`
-3. Deploy. Every later `git push` redeploys automatically.
+- **Sessions** are server-set, Secure, HttpOnly cookies (members: 400 days, officers: 30 days), so
+  Safari's 7-day purge of script-saved data doesn't sign members out.
+- **Members** only ever read their own rows, `events_public` (a view without `private_notes`) and
+  `event_questions_for_member` (returns body, date and "is it mine", never names).
+- **Officers**: `lib/auth/permissions.ts` holds the role matrix. Deactivating an officer
+  (`active = false`) ends their access on their next click.
 
-GitHub Pages can't host this app: it only serves static files, and the app needs a server to keep the secret keys and set HttpOnly cookies.
+  | Role | Can |
+  |---|---|
+  | admin | everything |
+  | membership | dashboard, toggle Paid, forward questions (v2: fix check-ins, adjust points, export) |
+  | officer | dashboard, create/edit events, forward questions |
+  | door_helper | Live event and Check in by name only |
 
-## Run the test
+- **Row Level Security** is on for every table with no policies for `anon`/`authenticated`, so the
+  public key can read nothing even if it leaks.
+- **Gender** leaves the database only as totals per event (`event_breakdown`).
+- Attendance and points are never stored as counts; they come from the `student_stats`,
+  `event_attendance` and `check_in_details` views.
 
-1. On a laptop, open `https://<your-app>.vercel.app/admin` and sign in as `aortegay@fiu.edu` with the emailed code. Open the **QR codes** tab.
-2. **First-timer:** scan *Test 1* with a phone and fill in the form. You should see "You're in" and get a welcome email with a confirm link.
-3. **Regular:** scan *Test 2* with the same phone. You should get "You're in" with no form.
-4. Scan *Test 2* again. It should say "Already checked in".
-5. **New phone:** scan with a second phone (or a private browser tab), choose *I already registered*, then enter the email and the code.
-6. On the laptop, the event pages update every 5 seconds. Test 1 shows the student as *First time* and Test 2 as *Returning*.
+Sign-in uses this app's own emailed 6-digit codes instead of Supabase Auth, because Supabase's
+built-in email sends only 2 messages an hour.
 
-## Run locally
+## Environment variables
+
+Copy `.env.example` to `.env.local` and fill in:
+
+| Variable | What |
+|---|---|
+| `SUPABASE_URL` | Project URL (Supabase → Project Settings → API) |
+| `SUPABASE_SERVICE_ROLE_KEY` | The **secret** key (`sb_secret_…` or legacy `service_role`). Server only. |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Optional: instant updates on the Live page via Realtime. Without them it refreshes every 5 s. |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Club Gmail with an App password (about 500 emails a day) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Used only if the Gmail values are empty |
+| `ALLOWED_EMAIL_DOMAINS` | `fiu.edu` |
+
+With no email provider set, codes print in the terminal (local development only).
+
+## Run locally with the Supabase CLI
+
+Needs Docker and Node 20+.
 
 ```bash
-cp .env.example .env.local   # fill in the Supabase values; leave RESEND_API_KEY empty to print emails in the terminal
 npm install
-npm run dev                  # http://localhost:3000
+npx supabase init          # once: creates supabase/config.toml (keep the existing migrations)
+npx supabase start         # local Postgres, Storage, Realtime
+npx supabase db reset      # applies supabase/migrations/* and supabase/seed.sql
+npx supabase status        # copy "API URL" and the secret/service_role key into .env.local
+npm run dev                # http://localhost:3000
 ```
 
-## What's deliberately left out of this test build
+Leave the email variables empty locally and the codes appear in the terminal.
 
-Check in by name, the Google Sheet copy, the Checkerd import, creating and editing events in the UI, members editing their profile, role limits beyond "is an active officer", points, and NTAG 424 tags.
+The seed adds 10 sample students, 6 events (3 past with check-ins, **one open right now** for testing
+a tap, 2 in January 2027), questions, benefits and one officer per role. Re-run `npx supabase db reset`
+to reopen the "open now" test event.
+
+Try it:
+- `/checkin` in a private window: the first-time form.
+- `/officer/login` with `aortegay@fiu.edu`: the code prints in the terminal.
+- Other sample officers: `membership@example.com`, `officer@example.com` and `door@example.com` (door helper).
+
+## Move the hosted project from the test build to v1
+
+The test build's tables (`students`, `events`, `officers`, `check_ins`, `sessions`, `login_codes`) have
+different columns, so the v1 migrations can't run on top of them. Its data was test data only.
+
+1. Supabase → **SQL Editor**. Check there's nothing you want to keep, then run:
+   ```sql
+   drop table if exists check_ins, sessions, login_codes, events, students, officers cascade;
+   ```
+2. Run the four files in `supabase/migrations/` in order (or `npx supabase link` then `npx supabase db push`).
+3. Optionally run `supabase/seed.sql` for sample data. Skip it in production and create the first admin instead (below).
+4. In Vercel, add the new optional `NEXT_PUBLIC_SUPABASE_*` variables if you want instant live updates.
+
+Old links keep working: `/e/<slug>` goes to `/checkin`, `/admin` to `/officer` and `/me` to `/`.
+
+## Make the first admin
+
+In Supabase → SQL Editor:
+
+```sql
+insert into officers (email, name, role) values ('you@fiu.edu', 'Your Name', 'admin')
+on conflict (email) do update set role = 'admin', active = true;
+```
+
+Then sign in at `/officer/login`. Add other officers the same way with role `membership`, `officer`
+or `door_helper`. Set `active = false` to remove someone.
+
+## Editing benefit thresholds
+
+The thresholds in `benefits` are placeholders. Change them in the Supabase table editor; the app reads
+whatever is there.
+
+## NFC tags
+
+Write `https://<your-site>/checkin?tag=door` to the tag. Any open event is used (check-in runs from
+`checkin_opens_at` to `ends_at`). The Live page also has a QR code with the same link as a backup.
+
+## Left out of version 1
+
+Stripe dues, the Google Sheet copy, NTAG 424 DNA secure tags, the follow-up list, the two-week report
+and a points settings page. Places to add them:
+
+- Manual points: insert into `points_log` with `created_by`; the `adjustPoints` capability already exists.
+- Payments: set `students.paid` from a webhook route under `app/api/`.
+- Secure tags: verify the tag in `app/checkin/page.tsx` before `recordCheckIn`.
+- Exports and reports: `exportData` capability; read from the views in `lib/data/stats.ts`.

@@ -24,6 +24,7 @@ export function QuestionForm({ eventId }: { eventId: string }) {
       <Textarea
         id="question" name="body" rows={3} maxLength={QUESTION_MAX} required
         placeholder="Your question goes to the officers, who pass it on."
+        defaultValue={state?.values?.body}
         onChange={(e) => setLength(e.target.value.length)}
       />
       <div className="flex items-center justify-between gap-3">

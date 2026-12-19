@@ -1,5 +1,9 @@
 // Shared shape for useActionState forms.
-export type FormState = { error?: string; ok?: boolean; message?: string; email?: string; sent?: boolean } | null;
+export type FormState = {
+  error?: string; ok?: boolean; message?: string; email?: string; sent?: boolean;
+  /** What was typed, sent back on an error: React resets a form after an action, and these refill it. */
+  values?: Record<string, string>;
+} | null;
 
 /** Only same-site paths are allowed as a redirect target after sign-in. */
 export function safeNext(next: unknown, fallback = "/") {

@@ -53,3 +53,8 @@ export async function listPastEvents(limit?: number): Promise<FullEvent[]> {
 }
 
 export const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+
+/** The event that's open now, otherwise the next one coming up (Overview, Questions). */
+export async function getCurrentOrNextEvent() {
+  return (await getOpenEvent()) ?? (await getNextEvent());
+}

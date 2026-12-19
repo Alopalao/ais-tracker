@@ -19,8 +19,10 @@ const CHECKIN_DEFAULT_MIN = 15;
 /** Create (no event_id) or update an event, including poster and presenter photo uploads. */
 export async function saveEvent(_prev: FormState, form: FormData): Promise<FormState> {
   await requireOfficer("editCalendar");
-  const parsed = eventSchema.safeParse(formFields(form, FIELDS));
-  if (!parsed.success) return { error: firstError(parsed.error) };
+  const values = formFields(form, FIELDS);
+  const fail = (error: string): FormState => ({ error, values });
+  const parsed = eventSchema.safeParse(values);
+  if (!parsed.success) return fail(firstError(parsed.error));
   const v = parsed.data;
 
   const startsAt = localInputToDate(v.starts_at);
@@ -28,12 +30,12 @@ export async function saveEvent(_prev: FormState, form: FormData): Promise<FormS
   const opensAt = v.checkin_opens_at
     ? localInputToDate(v.checkin_opens_at)
     : new Date(startsAt.getTime() - CHECKIN_DEFAULT_MIN * 60_000);
-  if (endsAt <= startsAt) return { error: "The event must end after it starts." };
-  if (opensAt >= endsAt) return { error: "Check-in must open before the event ends." };
+  if (endsAt <= startsAt) return fail("The event must end after it starts.");
+  if (opensAt >= endsAt) return fail("Check-in must open before the event ends.");
 
   const editingId = String(form.get("event_id") ?? "");
   const existing = editingId ? await getFullEvent(editingId) : null;
-  if (editingId && (!isUuid(editingId) || !existing)) return { error: "That event no longer exists." };
+  if (editingId && (!isUuid(editingId) || !existing)) return fail("That event no longer exists.");
 
   let posterPath = existing?.poster_path ?? null;
   let photoPath = existing?.presenter_photo_path ?? null;
@@ -41,7 +43,7 @@ export async function saveEvent(_prev: FormState, form: FormData): Promise<FormS
     posterPath = (await uploadImage("posters", form.get("poster"), "events")) ?? posterPath;
     photoPath = (await uploadImage("presenters", form.get("presenter_photo"), "events")) ?? photoPath;
   } catch (e) {
-    return { error: (e as Error).message };
+    return fail(`${(e as Error).message} Choose the image again.`);
   }
   if (form.get("remove_poster") === "on") posterPath = null;
   if (form.get("remove_presenter_photo") === "on") photoPath = null;

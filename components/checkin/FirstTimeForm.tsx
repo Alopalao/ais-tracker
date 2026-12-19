@@ -11,31 +11,33 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 /** First tap on a phone with no session: one short form, then straight in. */
 export function FirstTimeForm({ tag }: { tag: string }) {
   const [state, action] = useActionState(registerAndCheckIn, null);
+  const v = state?.values ?? {};
   const signInHref = `/signin?next=${encodeURIComponent(checkinPath(tag))}`;
   return (
-    <form action={action} className="space-y-4 rounded-card border border-line bg-white p-5">
+    // Remount with the typed values after an error: React's post-action reset would clear the dropdowns.
+    <form key={JSON.stringify(v)} action={action} className="space-y-4 rounded-card border border-line bg-white p-5">
       <div>
         <h2 className="text-lg font-semibold">First time here?</h2>
         <p className="text-sm text-muted">Fill this in once. Next time, just tap and you're in.</p>
       </div>
       <input type="hidden" name="tag" value={tag} />
       <Field label="Full name" htmlFor="full_name">
-        <Input id="full_name" name="full_name" autoComplete="name" required />
+        <Input id="full_name" name="full_name" autoComplete="name" required defaultValue={v.full_name} />
       </Field>
       <Field label="FIU email" htmlFor="fiu_email">
-        <Input id="fiu_email" name="fiu_email" type="email" inputMode="email" autoComplete="email" placeholder="you@fiu.edu" required />
+        <Input id="fiu_email" name="fiu_email" type="email" inputMode="email" autoComplete="email" placeholder="you@fiu.edu" required defaultValue={v.fiu_email} />
       </Field>
       <Field label="Phone" htmlFor="phone">
-        <Input id="phone" name="phone" type="tel" autoComplete="tel" />
+        <Input id="phone" name="phone" type="tel" autoComplete="tel" defaultValue={v.phone} />
       </Field>
       <Field label="Major" htmlFor="major">
-        <Select id="major" name="major" options={MAJORS} placeholder="Choose your major" required defaultValue="" />
+        <Select id="major" name="major" options={MAJORS} placeholder="Choose your major" required defaultValue={v.major ?? ""} />
       </Field>
       <Field label="School year" htmlFor="school_year">
-        <Select id="school_year" name="school_year" options={SCHOOL_YEARS} placeholder="Choose your year" required defaultValue="" />
+        <Select id="school_year" name="school_year" options={SCHOOL_YEARS} placeholder="Choose your year" required defaultValue={v.school_year ?? ""} />
       </Field>
       <Field label="Gender (optional)" htmlFor="gender">
-        <Select id="gender" name="gender" options={GENDERS} placeholder="Skip" defaultValue="" />
+        <Select id="gender" name="gender" options={GENDERS} placeholder="Skip" defaultValue={v.gender ?? ""} />
       </Field>
       <p className="text-xs text-muted">{PRIVACY_LINE}</p>
       <FormMessage state={state} />

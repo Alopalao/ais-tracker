@@ -9,12 +9,13 @@ import { checkinPath, safeNext, safeTag, type FormState } from "./state";
 
 /** First tap on a new phone: register, sign in, and go straight to the check-in. */
 export async function registerAndCheckIn(_prev: FormState, form: FormData): Promise<FormState> {
-  const parsed = registerSchema.safeParse(formFields(form, ["full_name", "fiu_email", "phone", "major", "school_year", "gender"]));
-  if (!parsed.success) return { error: firstError(parsed.error) };
+  const values = formFields(form, ["full_name", "fiu_email", "phone", "major", "school_year", "gender"]);
+  const parsed = registerSchema.safeParse(values);
+  if (!parsed.success) return { error: firstError(parsed.error), values };
 
   const { data: student, error } = await db().from("students").insert(parsed.data).select("id, fiu_email").single();
   if (error?.code === "23505") {
-    return { error: "That email is already registered. Use “Already a member? Sign in” below." };
+    return { error: "That email is already registered. Use “Already a member? Sign in” below.", values };
   }
   if (error) throw new Error(error.message);
 

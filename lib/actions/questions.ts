@@ -9,9 +9,10 @@ import type { FormState } from "./state";
 /** "Ask the speaker" on the member event page. */
 export async function askQuestion(_prev: FormState, form: FormData): Promise<FormState> {
   const student = await requireStudent();
-  const parsed = questionSchema.safeParse(formFields(form, ["event_id", "body"]));
-  if (!parsed.success) return { error: firstError(parsed.error) };
-  if (!(await getPublicEvent(parsed.data.event_id))) return { error: "That event no longer exists." };
+  const values = formFields(form, ["event_id", "body"]);
+  const parsed = questionSchema.safeParse(values);
+  if (!parsed.success) return { error: firstError(parsed.error), values };
+  if (!(await getPublicEvent(parsed.data.event_id))) return { error: "That event no longer exists.", values };
   await insertQuestion(student.id, parsed.data.event_id, parsed.data.body);
   revalidatePath(`/events/${parsed.data.event_id}`);
   revalidatePath("/questions");
