@@ -15,7 +15,7 @@ QR codes stand in for the NFC tags. Both point at the same kind of link: `https:
 |---|---|---|
 | Website | Next.js 16 on **Vercel** | GitHub holds the code; Vercel runs it and redeploys on every push |
 | Database | **Supabase** (Postgres) | Row Level Security on, no policies: only the server key can read data |
-| Email | **Resend** | Without a key, emails print in the terminal (local dev) |
+| Email | **Club Gmail** (or **Resend**) | Gmail is used when `GMAIL_USER` + `GMAIL_APP_PASSWORD` are set; otherwise Resend; with neither, emails print in the terminal (local dev) |
 
 Sign-in uses this app's own sessions table and email codes instead of Supabase Auth, so every email goes through Resend. Supabase's built-in email is limited to 2 messages an hour.
 
@@ -40,7 +40,15 @@ Sign-in uses this app's own sessions table and email codes instead of Supabase A
    The seed adds the admin `aortegay@fiu.edu` and two test events, open from now for 30 days. Re-run `seed.sql` to reopen them later.
 3. **Project Settings → API**: copy the **Project URL** and the **service_role** secret key.
 
-### 2. Resend
+### 2. Email: club Gmail (recommended)
+
+1. Sign in to the club Gmail → myaccount.google.com → **Security** → turn on **2-Step Verification**.
+2. Same page → **App passwords** (or go to myaccount.google.com/apppasswords) → name it "AIS Tracker" → **Create**. Copy the 16-letter password.
+3. Set `GMAIL_USER` (the club Gmail address) and `GMAIL_APP_PASSWORD` (that password) locally and in Vercel.
+
+This delivers to any address, about 500 emails a day. Skip the Resend step below unless the club gets its own domain.
+
+### 2b. Email: Resend (optional, needs a domain)
 
 1. Create an account at resend.com → **API Keys** → create a key.
 2. **Important:** until you verify a domain, Resend sends only from `onboarding@resend.dev` and **only to the email address that owns the Resend account**. For this test, the easiest route is to sign up for Resend with `aortegay@fiu.edu` and use that same address as the test student too. Students and officers are separate accounts, so that works.
@@ -60,6 +68,7 @@ Create the empty repository on github.com first (private is fine). `.env` is git
 
 1. vercel.com → **Add New → Project** → import the GitHub repository.
 2. Add these **Environment Variables** (see `.env.example`):
+   - `GMAIL_USER` and `GMAIL_APP_PASSWORD` (or `RESEND_API_KEY` and `EMAIL_FROM`)
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `RESEND_API_KEY`

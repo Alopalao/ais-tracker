@@ -20,7 +20,7 @@ function Register({ slug, majors, years, genders, onSignIn }) {
       <input type="hidden" name="slug" value={slug} />
       <label htmlFor="name">Full name</label>
       <input id="name" name="name" autoComplete="name" required />
-      <label htmlFor="email">FIU email</label>
+      <label htmlFor="email">Email</label>
       <input id="email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="you@fiu.edu" required />
       <label htmlFor="phone">Phone (optional)</label>
       <input id="phone" name="phone" type="tel" autoComplete="tel" />
@@ -56,10 +56,10 @@ export function CodeSignIn({ slug, onBack }) {
 
   if (!sendState?.sent) {
     return (
-      <form action={send} className="card">
+      <form key="send" action={send} className="card">
         <h2 style={{ marginTop: 0 }}>Welcome back</h2>
         <p className="muted small">We'll email you a 6-digit code.</p>
-        <label htmlFor="email">FIU email</label>
+        <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required />
         {sendState?.error && <p className="error">{sendState.error}</p>}
         <button className="full" disabled={sending}>{sending ? "Sending…" : "Email me a code"}</button>
@@ -68,10 +68,10 @@ export function CodeSignIn({ slug, onBack }) {
     );
   }
   return (
-    <form action={verify} className="card">
+    <form key="verify" action={verify} className="card">
       <h2 style={{ marginTop: 0 }}>Check your email</h2>
       <p className="muted small">We sent a code to {email}.</p>
-      <input type="hidden" name="email" value={email} />
+      <input type="hidden" name="email" value={email || ""} />
       <input type="hidden" name="slug" value={slug} />
       <label htmlFor="code">6-digit code</label>
       <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required />

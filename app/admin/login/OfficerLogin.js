@@ -9,7 +9,7 @@ export default function OfficerLogin() {
 
   if (!sendState?.sent) {
     return (
-      <form action={send} className="card">
+      <form key="send" action={send} className="card">
         <label htmlFor="email">Officer email</label>
         <input id="email" name="email" type="email" autoComplete="email" required />
         {sendState?.error && <p className="error">{sendState.error}</p>}
@@ -18,9 +18,9 @@ export default function OfficerLogin() {
     );
   }
   return (
-    <form action={verify} className="card">
+    <form key="verify" action={verify} className="card">
       <p className="muted small">If {email} is an active officer, a code is on its way.</p>
-      <input type="hidden" name="email" value={email} />
+      <input type="hidden" name="email" value={email || ""} />
       <label htmlFor="code">6-digit code</label>
       <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required />
       {verifyState?.error && <p className="error">{verifyState.error}</p>}
