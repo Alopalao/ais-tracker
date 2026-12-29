@@ -21,6 +21,7 @@ export function CodeSignInForm({
   if (!sendState?.sent) {
     return (
       <form key="send" action={send} className="space-y-4 rounded-card border border-line bg-white p-5">
+        <input type="hidden" name="next" value={next} />
         <Field label={emailLabel} htmlFor="email">
           <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" placeholder={emailPlaceholder} required />
         </Field>

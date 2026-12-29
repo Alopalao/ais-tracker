@@ -10,11 +10,28 @@ import { safeNext, type FormState } from "./state";
 
 // One sign-in for members and officers: officers are members with a role (students.role).
 
+// TEMPORARY, for initial testing: this email signs in as an admin with no emailed code. The account
+// is created on first use. Anyone who types it gets admin on the real data. To turn it off, set it
+// to "" (or revert the commit that added it) and delete the account in Students.
+const DEMO_ADMIN_EMAIL = "admin@admin.com";
+
+async function demoAdminSignIn(next: string): Promise<never> {
+  await db().from("students").upsert(
+    { full_name: "Demo Admin", fiu_email: DEMO_ADMIN_EMAIL, role: "admin", email_confirmed: true },
+    { onConflict: "fiu_email", ignoreDuplicates: true },
+  );
+  const person = must(await db().from("students").select("id, role").eq("fiu_email", DEMO_ADMIN_EMAIL).single()) as
+    { id: string; role: OfficerRole | null };
+  await startSession(person.id);
+  redirect(next || (person.role ? homeFor(person.role) : "/"));
+}
+
 /** Step 1: email a sign-in code. Any address is accepted here: an officer may not use an FIU one. */
 export async function sendSignInCode(_prev: FormState, form: FormData): Promise<FormState> {
   const parsed = anyEmail.safeParse(form.get("email"));
   if (!parsed.success) return { error: firstError(parsed.error) };
   const email = parsed.data;
+  if (DEMO_ADMIN_EMAIL && email === DEMO_ADMIN_EMAIL) await demoAdminSignIn(safeNext(form.get("next"), ""));
   const found = must(await db().from("students").select("id").eq("fiu_email", email).maybeSingle());
   if (!found) return { error: "We don't have that email yet. Register first (link below)." };
   try {
