@@ -77,6 +77,17 @@ export async function listStudentNames() {
     { id: string; full_name: string; major: NonNullable<Student["major"]>; school_year: NonNullable<Student["school_year"]> }[];
 }
 
+/**
+ * Deletes a person for good. Their check-ins, points, questions and sessions go with them
+ * (on delete cascade); records of what they did as an officer keep the record, without the name.
+ */
+export async function deleteStudent(id: string) {
+  const row = must(await db().from("students").select("fiu_email").eq("id", id).maybeSingle()) as { fiu_email: string } | null;
+  if (!row) return;
+  must(await db().from("students").delete().eq("id", id));
+  must(await db().from("login_codes").delete().eq("email", row.fiu_email));
+}
+
 export async function setStudentPaid(id: string, paid: boolean) {
   must(await db().from("students").update({ paid }).eq("id", id));
 }

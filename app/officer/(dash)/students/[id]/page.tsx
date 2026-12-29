@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { PaidToggle } from "@/components/officer/PaidToggle";
+import { RemoveStudent } from "@/components/officer/RemoveStudent";
 import { StudentAttendance } from "@/components/officer/StudentAttendance";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -39,6 +40,9 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
         </div>
         {student.phone && <Card><p className="text-sm"><span className="text-muted">Phone:</span> {student.phone}</p></Card>}
         <StudentAttendance attended={attended} />
+        {can(officer.role, "removeStudents") && student.id !== officer.id && (
+          <RemoveStudent studentId={student.id} name={student.full_name} />
+        )}
       </div>
     </>
   );

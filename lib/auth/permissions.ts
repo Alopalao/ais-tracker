@@ -9,6 +9,8 @@ const MATRIX = {
   checkInByName: ["admin", "membership", "officer", "door_helper"],
   /** Toggle Paid and other student edits. */
   editStudents: ["admin", "membership"],
+  /** Delete a student and everything recorded for them (check-ins, points, questions). */
+  removeStudents: ["admin"],
   /** Create and edit events. */
   editCalendar: ["admin", "officer"],
   /** Mark member questions as forwarded to the speaker. */
