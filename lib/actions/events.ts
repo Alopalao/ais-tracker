@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireOfficer } from "@/lib/server/guards";
 import { db, must } from "@/lib/server/db";
 import { uploadImage } from "@/lib/server/storage";
-import { getFullEvent, isUuid } from "@/lib/data/events";
+import { can } from "@/lib/auth/permissions";
+import { deleteEventRow, getEventDeleteImpact, getFullEvent, isUuid } from "@/lib/data/events";
 import { localInputToDate } from "@/lib/format";
 import { eventSchema, firstError, formFields } from "@/lib/validation";
 import type { FormState } from "./state";
@@ -60,5 +61,25 @@ export async function saveEvent(_prev: FormState, form: FormData): Promise<FormS
     : must(await db().from("events").insert(row).select("id").single());
 
   revalidatePath("/", "layout");
-  redirect(`/officer/calendar/${saved!.id}`);
+  redirect(`/officer/events/${saved!.id}`);
+}
+
+/**
+ * Delete an event after typing DELETE. Without `force`, only an event with no check-ins.
+ * With `force` (admins only), its check-ins, the points they earned and its questions go too.
+ */
+export async function deleteEvent(_prev: FormState, form: FormData): Promise<FormState> {
+  const officer = await requireOfficer("editCalendar");
+  const id = String(form.get("event_id") ?? "");
+  const force = form.get("force") === "true";
+  if (!isUuid(id)) return { error: "Something went wrong. Refresh and try again." };
+  if (String(form.get("confirm") ?? "").trim() !== "DELETE") return { error: "Type DELETE to confirm." };
+  if (force && !can(officer.role, "forceDeleteEvents")) return { error: "Only an admin can force-delete an event." };
+  const impact = await getEventDeleteImpact(id);
+  if (impact.checkIns > 0 && !force) {
+    return { error: "Someone checked in after this page loaded, so it can't be deleted. Refresh the page." };
+  }
+  await deleteEventRow(id);
+  revalidatePath("/", "layout");
+  redirect("/officer/calendar");
 }

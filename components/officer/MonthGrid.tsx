@@ -58,7 +58,7 @@ export function MonthGrid({ monthKey, events, todayKey }: { monthKey: string; ev
                   {dayEvents.map((e) => (
                     <li key={e.id}>
                       <Link
-                        href={`/officer/calendar/${e.id}`}
+                        href={`/officer/events/${e.id}?from=calendar`}
                         title={e.title}
                         className={`block truncate rounded-md px-1.5 py-1 text-xs font-medium no-underline ${
                           e.audience === "Paid members" ? "bg-amber/30 text-ink hover:bg-amber/50" : "bg-navy/10 text-navy hover:bg-navy/20"

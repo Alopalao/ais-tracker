@@ -11,7 +11,7 @@ import { CheckInStatus } from "./CheckInStatus";
 import { OfficerQuestionList } from "./OfficerQuestionList";
 import { PrivateNotesBox } from "./PrivateNotesBox";
 
-/** Calendar event detail for officers: everything, including private notes and named questions. */
+/** Event details for officers: everything, including private notes and named questions. */
 export function OfficerEventDetail({ event, questions, checkedIn, canEdit, canForward }: {
   event: FullEvent; questions: OfficerQuestion[]; checkedIn: number; canEdit: boolean; canForward: boolean;
 }) {
@@ -27,7 +27,7 @@ export function OfficerEventDetail({ event, questions, checkedIn, canEdit, canFo
               <p className="mt-1 text-sm text-muted">{fmtRange(event.starts_at, event.ends_at)}{event.room ? ` · ${event.room}` : ""}</p>
             </div>
             {canEdit && (
-              <LinkButton href={`/officer/calendar/${event.id}/edit`} variant="secondary">
+              <LinkButton href={`/officer/events/${event.id}/edit`} variant="secondary">
                 <Pencil aria-hidden className="size-4" strokeWidth={1.75} /> Edit event
               </LinkButton>
             )}

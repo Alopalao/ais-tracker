@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
       { source: "/me", destination: "/", permanent: false },
       // Officers and members share one sign-in.
       { source: "/officer/login", destination: "/signin?next=/officer", permanent: false },
+      // Event details and analytics are one page now.
+      { source: "/officer/calendar/:id([0-9a-fA-F-]{36})", destination: "/officer/events/:id?from=calendar", permanent: false },
+      { source: "/officer/calendar/:id([0-9a-fA-F-]{36})/edit", destination: "/officer/events/:id/edit", permanent: false },
     ];
   },
 };

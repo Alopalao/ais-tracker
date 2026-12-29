@@ -27,9 +27,11 @@ app/
     page.tsx                    Overview
     live/page.tsx               Live event
     students/page.tsx, [id]/    Students, student detail
-    events/page.tsx, [id]/      Past events, event analytics
+    events/page.tsx             Past events
+    events/[id]/                One event: details, questions, attendance and breakdowns
+    events/[id]/edit/           Edit, and delete (with check-ins: admins only, "Force delete")
     calendar/page.tsx           Month grid
-    calendar/new, [id], [id]/edit   Create, detail, edit
+    calendar/new/               Create
     questions/page.tsx          Next event's questions
   api/events/[id]/ics/route.ts  "Add to my calendar" download
 components/

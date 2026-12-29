@@ -18,7 +18,7 @@ export default async function OfficerQuestionsPage() {
   const waiting = questions.filter((q) => !q.forwarded).length;
   return (
     <>
-      <PageHeader title="Questions" subtitle={<><Link href={`/officer/calendar/${event.id}`}>{event.title}</Link> · {fmtRange(event.starts_at, event.ends_at)}</>} />
+      <PageHeader title="Questions" subtitle={<><Link href={`/officer/events/${event.id}`}>{event.title}</Link> · {fmtRange(event.starts_at, event.ends_at)}</>} />
       <Card>
         <CardTitle action={<span className="text-sm font-medium text-warn">{waiting} waiting to forward</span>}>
           Member questions ({questions.length})

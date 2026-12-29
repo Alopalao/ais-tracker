@@ -11,8 +11,10 @@ const MATRIX = {
   editStudents: ["admin", "membership"],
   /** Delete a student and everything recorded for them (check-ins, points, questions). */
   removeStudents: ["admin"],
-  /** Create and edit events. */
+  /** Create and edit events, and delete one that has no check-ins yet. */
   editCalendar: ["admin", "officer"],
+  /** Delete an event that has check-ins: its check-ins, points and questions go with it. */
+  forceDeleteEvents: ["admin"],
   /** Mark member questions as forwarded to the speaker. */
   forwardQuestions: ["admin", "membership", "officer"],
   // Version 2 hooks (no UI yet):

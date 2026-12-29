@@ -58,3 +58,31 @@ export const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 export async function getCurrentOrNextEvent() {
   return (await getOpenEvent()) ?? (await getNextEvent());
 }
+
+// ---------- Deleting ----------
+
+export type EventDeleteImpact = { checkIns: number; points: number; questions: number };
+
+/** What deleting an event would take with it (check-ins, the points they earned, questions). */
+export async function getEventDeleteImpact(eventId: string): Promise<EventDeleteImpact> {
+  const checkIns = must(await db().from("check_ins").select("id").eq("event_id", eventId)) as { id: string }[];
+  const ids = checkIns.map((c) => c.id);
+  const pts = ids.length
+    ? must(await db().from("points_log").select("amount").in("check_in_id", ids)) as { amount: number }[]
+    : [];
+  const { count, error } = await db().from("questions").select("id", { count: "exact", head: true }).eq("event_id", eventId);
+  if (error) throw new Error(error.message);
+  return { checkIns: ids.length, points: pts.reduce((n, p) => n + p.amount, 0), questions: count ?? 0 };
+}
+
+/** Deletes the event; check-ins, their points and questions go with it (on delete cascade). */
+export async function deleteEventRow(eventId: string) {
+  const ev = await getFullEvent(eventId);
+  if (!ev) return;
+  must(await db().from("events").delete().eq("id", eventId));
+  // Images are only tidied up: a leftover file never breaks anything.
+  await Promise.all([
+    ev.poster_path && db().storage.from("posters").remove([ev.poster_path]),
+    ev.presenter_photo_path && db().storage.from("presenters").remove([ev.presenter_photo_path]),
+  ]).catch(() => {});
+}
