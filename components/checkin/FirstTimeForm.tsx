@@ -27,7 +27,7 @@ export function FirstTimeForm({ tag }: { tag: string }) {
       <Field label="FIU email" htmlFor="fiu_email">
         <Input id="fiu_email" name="fiu_email" type="email" inputMode="email" autoComplete="email" placeholder="you@fiu.edu" required defaultValue={v.fiu_email} />
       </Field>
-      <Field label="Phone" htmlFor="phone">
+      <Field label="Phone (optional)" htmlFor="phone">
         <Input id="phone" name="phone" type="tel" autoComplete="tel" defaultValue={v.phone} />
       </Field>
       <Field label="Major" htmlFor="major">
