@@ -2,9 +2,10 @@ import { Clock } from "lucide-react";
 import Link from "next/link";
 import type { PublicEvent } from "@/lib/types";
 import { fmtDateTime } from "@/lib/format";
+import { FirstTimeForm } from "./FirstTimeForm";
 import { UpNextCard } from "./UpNextCard";
 
-/** Tapped outside event hours. */
+/** Tapped outside event hours. Someone not signed in can still register here. */
 export function NoEventOpen({ next, signedIn }: { next: PublicEvent | null; signedIn: boolean }) {
   return (
     <div className="space-y-4">
@@ -18,9 +19,11 @@ export function NoEventOpen({ next, signedIn }: { next: PublicEvent | null; sign
         )}
       </section>
       {next && <UpNextCard event={next} heading="Next event" linkToEvent={signedIn} />}
-      <p className="text-center text-sm">
-        {signedIn ? <Link href="/">Go to my page</Link> : <Link href="/signin">Already a member? Sign in</Link>}
-      </p>
+      {signedIn ? (
+        <p className="text-center text-sm"><Link href="/">Go to my page</Link></p>
+      ) : (
+        <FirstTimeForm mode="register" />
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignIn } from "@/components/auth/SignIn";
@@ -27,7 +28,11 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           : "Use the email you registered with. We'll email you a 6-digit code."}
       </p>
       <SignIn next={next} />
-      {!person && <p className="mt-6 text-center text-sm text-muted">First time? Tap the AIS tag at the door of any event.</p>}
+      {!person && (
+        <p className="mt-6 text-center text-sm text-muted">
+          First time? <Link href="/register">Register here</Link>, or tap the AIS tag at the door of any event.
+        </p>
+      )}
     </AuthShell>
   );
 }

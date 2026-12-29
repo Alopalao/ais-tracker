@@ -7,7 +7,7 @@ const MATRIX = {
   viewDashboard: ["admin", "membership", "officer"],
   /** Live event page and "Check in by name". The only thing a door helper can do. */
   checkInByName: ["admin", "membership", "officer", "door_helper"],
-  /** Toggle Paid and other student edits. */
+  /** Add a student by hand, toggle Paid, and other student edits. */
   editStudents: ["admin", "membership"],
   /** Delete a student and everything recorded for them (check-ins, points, questions). */
   removeStudents: ["admin"],

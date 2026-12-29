@@ -16,7 +16,7 @@ export async function sendSignInCode(_prev: FormState, form: FormData): Promise<
   if (!parsed.success) return { error: firstError(parsed.error) };
   const email = parsed.data;
   const found = must(await db().from("students").select("id").eq("fiu_email", email).maybeSingle());
-  if (!found) return { error: "We don't have that email yet. Tap the tag at an event to register." };
+  if (!found) return { error: "We don't have that email yet. Register first (link below)." };
   try {
     await issueCode(email, "signin");
   } catch {
@@ -36,7 +36,7 @@ export async function verifySignInCode(_prev: FormState, form: FormData): Promis
   }
   const person = must(await db().from("students").select("id, role").eq("fiu_email", email.data).maybeSingle()) as
     { id: string; role: OfficerRole | null } | null;
-  if (!person) return { error: "We don't have that email yet. Tap the tag at an event to register." };
+  if (!person) return { error: "We don't have that email yet. Register first (link below)." };
   // The code reached their inbox, so the email is theirs.
   must(await db().from("students").update({ email_confirmed: true }).eq("id", person.id));
   await startSession(person.id);

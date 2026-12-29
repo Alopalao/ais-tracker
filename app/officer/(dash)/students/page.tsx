@@ -1,5 +1,6 @@
 import { StudentFilters } from "@/components/officer/StudentFilters";
 import { StudentsTable } from "@/components/officer/StudentsTable";
+import { LinkButton } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { can } from "@/lib/auth/permissions";
 import { MAJORS, SCHOOL_YEARS } from "@/lib/constants";
@@ -20,7 +21,11 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const rows = await listStudents(filters);
   return (
     <>
-      <PageHeader title="Students" subtitle={`${rows.length} shown`} />
+      <PageHeader
+        title="Students"
+        subtitle={`${rows.length} shown`}
+        action={can(officer.role, "editStudents") && <LinkButton href="/officer/students/new">Add student</LinkButton>}
+      />
       <StudentFilters filters={filters} />
       <StudentsTable rows={rows} canEditPaid={can(officer.role, "editStudents")} />
     </>

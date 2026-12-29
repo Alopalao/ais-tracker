@@ -18,7 +18,7 @@ const MESSAGES: Record<CodePurpose, (code: string) => { subject: string; text: s
   }),
   confirm: (code) => ({
     subject: `Welcome to AIS: confirm your email (${code})`,
-    text: `You're registered with AIS and checked in.\n\nTo confirm this is your email, open AIS Tracker on your phone and enter this code on your home page: ${code}\n\nAIS uses your details to track attendance and benefits. Only AIS officers can see them. Reply any time to ask us to delete them.`,
+    text: `You're registered with AIS.\n\nTo confirm this is your email, open AIS Tracker on your phone and enter this code on your home page: ${code}\n\nAIS uses your details to track attendance and benefits. Only AIS officers can see them. Reply any time to ask us to delete them.`,
   }),
 };
 

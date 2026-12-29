@@ -1,24 +1,30 @@
 "use client";
 import Link from "next/link";
 import { useActionState } from "react";
-import { registerAndCheckIn } from "@/lib/actions/member-auth";
+import { registerAndCheckIn, registerOnly } from "@/lib/actions/member-auth";
 import { checkinPath } from "@/lib/actions/state";
 import { GENDERS, MAJORS, PRIVACY_LINE, SCHOOL_YEARS } from "@/lib/constants";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { FormMessage } from "@/components/ui/FormMessage";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
-/** First tap on a phone with no session: one short form, then straight in. */
-export function FirstTimeForm({ tag }: { tag: string }) {
-  const [state, action] = useActionState(registerAndCheckIn, null);
+/**
+ * The one registration form. "checkin": first tap while an event is open, registers and checks in.
+ * "register": the Register page, or a tag tapped outside event hours; registers only.
+ */
+export function FirstTimeForm({ tag = "", mode = "checkin" }: { tag?: string; mode?: "checkin" | "register" }) {
+  const checkIn = mode === "checkin";
+  const [state, action] = useActionState(checkIn ? registerAndCheckIn : registerOnly, null);
   const v = state?.values ?? {};
-  const signInHref = `/signin?next=${encodeURIComponent(checkinPath(tag))}`;
+  const signInHref = checkIn ? `/signin?next=${encodeURIComponent(checkinPath(tag))}` : "/signin";
   return (
     // Remount with the typed values after an error: React's post-action reset would clear the dropdowns.
     <form key={JSON.stringify(v)} action={action} className="space-y-4 rounded-card border border-line bg-white p-5">
       <div>
-        <h2 className="text-lg font-semibold">First time here?</h2>
-        <p className="text-sm text-muted">Fill this in once. Next time, just tap and you're in.</p>
+        <h2 className="text-lg font-semibold">{checkIn ? "First time here?" : "Join AIS"}</h2>
+        <p className="text-sm text-muted">
+          {checkIn ? "Fill this in once. Next time, just tap and you're in." : "Fill this in once. At events, just tap the AIS tag and you're checked in."}
+        </p>
       </div>
       <input type="hidden" name="tag" value={tag} />
       <Field label="Full name" htmlFor="full_name">
@@ -41,7 +47,9 @@ export function FirstTimeForm({ tag }: { tag: string }) {
       </Field>
       <p className="text-xs text-muted">{PRIVACY_LINE}</p>
       <FormMessage state={state} />
-      <SubmitButton full pendingLabel="Checking you in…">Check me in</SubmitButton>
+      {checkIn
+        ? <SubmitButton full pendingLabel="Checking you in…">Check me in</SubmitButton>
+        : <SubmitButton full pendingLabel="Registering…">Register</SubmitButton>}
       <p className="text-center text-sm">
         <Link href={signInHref}>Already a member? Sign in with your FIU email</Link>
       </p>

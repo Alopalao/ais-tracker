@@ -13,8 +13,8 @@ Every tab and every major component has its own file.
 
 ```
 app/
-  checkin/page.tsx              NFC tag URL: /checkin?tag=<id>
-  signin/page.tsx               member sign-in on a new phone (emailed code)
+  checkin/page.tsx              NFC tag URL: /checkin?tag=<id> (outside event hours: register only)
+  register/page.tsx             join AIS without an event
   (member)/                     member area, bottom tab bar (layout.tsx)
     page.tsx                    Home
     calendar/page.tsx           Calendar
@@ -27,6 +27,7 @@ app/
     page.tsx                    Overview
     live/page.tsx               Live event
     students/page.tsx, [id]/    Students, student detail
+    students/new/page.tsx       Add a student by hand (admin, membership)
     events/page.tsx             All events, filtered by term + year (lib/terms.ts sets the term months)
     events/[id]/                One event: details, questions, attendance and breakdowns
     events/[id]/edit/           Edit, and delete (with check-ins: admins only, "Force delete")
