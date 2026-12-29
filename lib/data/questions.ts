@@ -29,7 +29,8 @@ export async function insertQuestion(studentId: string, eventId: string, body: s
 
 export async function listEventQuestionsForOfficer(eventId: string): Promise<OfficerQuestion[]> {
   const rows = must(await db().from("questions")
-    .select("id, body, created_at, forwarded, forwarded_at, students(full_name)")
+    // Two links to students (asker and forwarded_by): name the asker's.
+    .select("id, body, created_at, forwarded, forwarded_at, students!questions_student_id_fkey(full_name)")
     .eq("event_id", eventId).order("created_at")) as unknown as
     (Omit<OfficerQuestion, "student_name"> & { students: { full_name: string } | null })[];
   return rows.map(({ students, ...q }) => ({ ...q, student_name: students?.full_name ?? "Unknown" }));
