@@ -168,14 +168,6 @@ update students set role = null where fiu_email = 'them@fiu.edu';
 An officer added this way has no major or school year; they add them in Profile or at their first
 check-in. A member can't lose those two fields while their role is null (a database check).
 
-## Demo admin for testers (password, no emailed code)
-
-Run migration `20261229000006_password_logins.sql` once, then edit the password in
-`supabase/demo_admin.sql` and run it in the SQL Editor. Testers pick "Sign in with a password" on
-`/signin` and use `demo@example.com`. Only accounts with a row in `password_logins` can do this; 10
-wrong tries in a row lock the password until the script runs again. The demo account is a full admin
-on the real data, so remove it when testing ends (last lines of the script).
-
 ## Editing benefit thresholds
 
 The thresholds in `benefits` are placeholders. Change them in the Supabase table editor; the app reads
