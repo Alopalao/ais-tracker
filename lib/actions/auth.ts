@@ -44,6 +44,21 @@ export async function verifySignInCode(_prev: FormState, form: FormData): Promis
   redirect(next || (person.role ? homeFor(person.role) : "/"));
 }
 
+/** Password sign-in, only for accounts given one in the database (demo / tester logins). */
+export async function passwordSignIn(_prev: FormState, form: FormData): Promise<FormState> {
+  const email = anyEmail.safeParse(form.get("email"));
+  const password = String(form.get("password") ?? "");
+  if (!email.success) return { error: firstError(email.error), email: "" };
+  if (!password || password.length > 200) return { error: "Enter your password.", email: email.data };
+  // Checked in the database (bcrypt); 10 wrong tries in a row lock the password.
+  const id = must(await db().rpc("password_sign_in", { p_email: email.data, p_password: password })) as string | null;
+  if (!id) return { error: "Wrong email or password, or this account can't use a password.", email: email.data };
+  const person = must(await db().from("students").select("role").eq("id", id).single()) as { role: OfficerRole | null };
+  await startSession(id);
+  const next = safeNext(form.get("next"), "");
+  redirect(next || (person.role ? homeFor(person.role) : "/"));
+}
+
 export async function signOut() {
   await endSession();
   redirect("/signin");
