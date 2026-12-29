@@ -7,10 +7,11 @@ import { fmtTime } from "@/lib/format";
 import type { FeedRow } from "@/lib/data/checkins";
 
 /**
- * Who has checked in, newest first, in a section that can be folded away. It stays open or closed
- * while the page refreshes itself. Names open the student's page for roles that can see it.
+ * Who has checked in, newest first, in a section that can be folded away (Live event and the event
+ * page). It stays open or closed while the Live page refreshes itself. Names open the student's
+ * page for roles that can see it.
  */
-export function LatestCheckIns({ rows, total, linkNames }: { rows: FeedRow[]; total: number; linkNames: boolean }) {
+export function AttendeeList({ rows, total, linkNames }: { rows: FeedRow[]; total: number; linkNames: boolean }) {
   const [open, setOpen] = useState(true);
   return (
     <section className="rounded-card border border-line bg-white">

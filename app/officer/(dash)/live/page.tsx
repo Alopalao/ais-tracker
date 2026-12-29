@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { CheckInByName } from "@/components/officer/CheckInByName";
 import { DoorCodeCard } from "@/components/officer/DoorCodeCard";
 import { HeadcountInput } from "@/components/officer/HeadcountInput";
-import { LatestCheckIns } from "@/components/officer/LatestCheckIns";
+import { AttendeeList } from "@/components/officer/AttendeeList";
 import { LiveRefresher } from "@/components/officer/LiveRefresher";
 import { checkedInStudentIds, countCheckIns, getLatestCheckIns } from "@/lib/data/checkins";
 import { getNextEvent, getOpenEvent } from "@/lib/data/events";
@@ -66,7 +66,7 @@ export default async function LivePage() {
           </Card>
           <DoorCodeCard />
         </div>
-        <LatestCheckIns rows={feed} total={count} linkNames={canView} />
+        <AttendeeList rows={feed} total={count} linkNames={canView} />
       </div>
     </>
   );

@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { OfficerBack } from "@/components/officer/OfficerBack";
+import { AttendeeList } from "@/components/officer/AttendeeList";
 import { BreakdownCard } from "@/components/officer/BreakdownCard";
 import { EventStatsTiles } from "@/components/officer/EventStatsTiles";
 import { OfficerEventDetail } from "@/components/officer/OfficerEventDetail";
 import { Card } from "@/components/ui/Card";
 import { can } from "@/lib/auth/permissions";
+import { getLatestCheckIns } from "@/lib/data/checkins";
 import { getFullEvent, isUuid } from "@/lib/data/events";
 import { listEventQuestionsForOfficer } from "@/lib/data/questions";
 import { getEventAttendance, getEventBreakdown } from "@/lib/data/stats";
@@ -22,8 +24,9 @@ export default async function OfficerEventPage({ params, searchParams }: {
   const [{ id }, { from }] = await Promise.all([params, searchParams]);
   const event = isUuid(id) ? await getFullEvent(id) : null;
   if (!event) notFound();
-  const [attendance, breakdown, questions] = await Promise.all([
+  const [attendance, breakdown, questions, attendees] = await Promise.all([
     getEventAttendance(event.id), getEventBreakdown(event.id), listEventQuestionsForOfficer(event.id),
+    getLatestCheckIns(event.id, 500),
   ]);
   const checkInOpened = new Date(event.checkin_opens_at) <= new Date() || attendance.checked_in > 0;
 
@@ -45,6 +48,7 @@ export default async function OfficerEventPage({ params, searchParams }: {
                 <BreakdownCard title="By school year" data={breakdown.byYear} />
                 <BreakdownCard title="By gender" data={breakdown.byGender} note="Totals only. Gender is never shown per student." />
               </div>
+              <AttendeeList rows={attendees} total={attendance.checked_in} linkNames />
             </>
           ) : (
             <Card><p className="text-sm text-muted">Attendance appears once check-in opens, {fmtDateTime(event.checkin_opens_at)}.</p></Card>
