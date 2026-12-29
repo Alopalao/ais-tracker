@@ -27,7 +27,7 @@ app/
     page.tsx                    Overview
     live/page.tsx               Live event
     students/page.tsx, [id]/    Students, student detail
-    events/page.tsx             Past events
+    events/page.tsx             All events, filtered by term + year (lib/terms.ts sets the term months)
     events/[id]/                One event: details, questions, attendance and breakdowns
     events/[id]/edit/           Edit, and delete (with check-ins: admins only, "Force delete")
     calendar/page.tsx           Month grid

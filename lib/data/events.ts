@@ -52,6 +52,11 @@ export async function listPastEvents(limit?: number): Promise<FullEvent[]> {
   return must(await q) as FullEvent[];
 }
 
+/** Every event, newest first (the Events tab filters by term in code: a club has dozens a year, not thousands). */
+export async function listAllEvents(): Promise<FullEvent[]> {
+  return must(await db().from("events").select("*").order("starts_at", { ascending: false })) as FullEvent[];
+}
+
 export const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 
 /** The event that's open now, otherwise the next one coming up (Overview, Questions). */
