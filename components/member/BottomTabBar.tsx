@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { BackToTab, rememberTab } from "@/components/ui/BackToTab";
 import { CalendarDays, CircleUser, History, House, MessageCircleQuestion } from "lucide-react";
 
 const TABS = [
@@ -11,8 +13,16 @@ const TABS = [
   { href: "/profile", label: "Profile", icon: CircleUser, match: (p: string) => p.startsWith("/profile") },
 ];
 
+/** Back to the member tab this page was reached from (e.g. Home or Calendar). */
+export function MemberBack({ fallback }: { fallback: string }) {
+  return <BackToTab area="member" tabs={TABS} fallback={fallback} />;
+}
+
 export function BottomTabBar() {
   const pathname = usePathname();
+  useEffect(() => {
+    if (TABS.some((t) => t.href === pathname)) rememberTab("member", pathname);
+  }, [pathname]);
   return (
     <nav aria-label="Member" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto flex max-w-lg">

@@ -1,4 +1,6 @@
-import { Card, CardTitle } from "@/components/ui/Card";
+import { Info } from "lucide-react";
+import { LinkButton } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CheckInByName } from "@/components/officer/CheckInByName";
 import { DoorCodeCard } from "@/components/officer/DoorCodeCard";
@@ -9,11 +11,14 @@ import { checkedInStudentIds, countCheckIns, getLatestCheckIns } from "@/lib/dat
 import { getNextEvent, getOpenEvent } from "@/lib/data/events";
 import { listStudentNames } from "@/lib/data/students";
 import { fmtDateTime, fmtTime } from "@/lib/format";
+import { can } from "@/lib/auth/permissions";
 import { requireOfficer } from "@/lib/server/guards";
 
-/** Live event: real-time count, headcount, check in by name, latest check-ins. */
+/** Live event: real-time count, headcount, check in by name, door code, then the attendee list (foldable). */
 export default async function LivePage() {
-  await requireOfficer("checkInByName");
+  const officer = await requireOfficer("checkInByName");
+  // Door helpers see names only: no event or student pages.
+  const canView = can(officer.role, "viewDashboard");
   const event = await getOpenEvent();
 
   if (!event) {
@@ -30,18 +35,27 @@ export default async function LivePage() {
   }
 
   const [count, feed, students, checkedIn] = await Promise.all([
-    countCheckIns(event.id), getLatestCheckIns(event.id), listStudentNames(), checkedInStudentIds(event.id),
+    countCheckIns(event.id), getLatestCheckIns(event.id, 500), listStudentNames(), checkedInStudentIds(event.id),
   ]);
 
   return (
     <>
       <PageHeader
-        title={event.title}
+        title={
+          <span className="flex flex-wrap items-center gap-3">
+            {event.title}
+            {canView && (
+              <LinkButton href={`/officer/events/${event.id}`} variant="secondary">
+                <Info aria-hidden className="size-4" strokeWidth={1.75} /> Event details
+              </LinkButton>
+            )}
+          </span>
+        }
         subtitle={<>Live now · check-in open until {fmtTime(event.ends_at)}</>}
         action={<LiveRefresher eventId={event.id} />}
       />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="space-y-4">
+      <div className="space-y-4">
+        <div className="grid items-start gap-4 lg:grid-cols-3">
           <Card>
             <p className="text-sm text-muted">Checked in</p>
             <p className="font-display text-7xl font-semibold tabular-nums text-navy" aria-live="polite">{count}</p>
@@ -52,10 +66,7 @@ export default async function LivePage() {
           </Card>
           <DoorCodeCard />
         </div>
-        <Card className="self-start">
-          <CardTitle>Latest check-ins</CardTitle>
-          <LatestCheckIns rows={feed} />
-        </Card>
+        <LatestCheckIns rows={feed} total={count} linkNames={canView} />
       </div>
     </>
   );

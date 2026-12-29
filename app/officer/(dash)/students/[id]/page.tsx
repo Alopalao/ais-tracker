@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { OfficerBack } from "@/components/officer/OfficerBack";
 import { PaidToggle } from "@/components/officer/PaidToggle";
 import { RemoveStudent } from "@/components/officer/RemoveStudent";
 import { StudentAttendance } from "@/components/officer/StudentAttendance";
@@ -23,9 +22,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <Link href="/officer/students" className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm no-underline">
-        <ChevronLeft aria-hidden className="size-4" /> Students
-      </Link>
+      <OfficerBack fallback="/officer/students" />
       <PageHeader
         title={student.full_name}
         subtitle={`${student.major ?? "No major yet"} · ${student.school_year ?? "No year yet"} · ${student.fiu_email}${student.email_confirmed ? "" : " (not confirmed)"}`}

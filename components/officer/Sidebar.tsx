@@ -1,21 +1,30 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { CalendarRange, LayoutDashboard, ListChecks, LogOut, MessagesSquare, Radio, Smartphone, Users } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
+import { rememberTab } from "@/components/ui/BackToTab";
+import { OFFICER_TABS } from "./tabs";
 
-const NAV = [
-  { href: "/officer", label: "Overview", icon: LayoutDashboard },
-  { href: "/officer/live", label: "Live event", icon: Radio },
-  { href: "/officer/students", label: "Students", icon: Users },
-  { href: "/officer/events", label: "Events", icon: ListChecks },
-  { href: "/officer/calendar", label: "Calendar", icon: CalendarRange },
-  { href: "/officer/questions", label: "Questions", icon: MessagesSquare },
-] as const;
+const ICONS = {
+  "/officer": LayoutDashboard,
+  "/officer/live": Radio,
+  "/officer/students": Users,
+  "/officer/events": ListChecks,
+  "/officer/calendar": CalendarRange,
+  "/officer/questions": MessagesSquare,
+} as const;
+const NAV = OFFICER_TABS.map((t) => ({ ...t, icon: ICONS[t.href] }));
 
 /** Dark sidebar on laptops; on phones it stacks above the content. `allowed` is filtered by role on the server. */
 export function Sidebar({ allowed, name, roleLabel }: { allowed: string[]; name: string; roleLabel: string }) {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
+  // On a tab's own page, remember it (with its filters) for the back buttons on deeper pages.
+  useEffect(() => {
+    if (NAV.some((n) => n.href === pathname)) rememberTab("officer", search ? `${pathname}?${search}` : pathname);
+  }, [pathname, search]);
   const isActive = (href: string) => (href === "/officer" ? pathname === "/officer" : pathname.startsWith(href));
   return (
     <aside className="flex flex-col bg-sidebar text-white md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0">

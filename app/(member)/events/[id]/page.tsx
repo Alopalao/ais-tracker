@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { MemberBack } from "@/components/member/BottomTabBar";
 import { AddToCalendar } from "@/components/member/AddToCalendar";
 import { PresenterRow } from "@/components/member/PresenterRow";
 import { QuestionForm } from "@/components/member/QuestionForm";
@@ -23,9 +22,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="space-y-4">
-      <Link href="/calendar" className="inline-flex min-h-11 items-center gap-1 text-sm no-underline">
-        <ChevronLeft aria-hidden className="size-4" /> Calendar
-      </Link>
+      <MemberBack fallback="/calendar" />
       <article className="overflow-hidden rounded-card border border-line bg-white">
         <EventPoster url={publicUrl("posters", event.poster_path)} title={event.title} type={event.type} className="h-48" />
         <div className="space-y-4 p-4">

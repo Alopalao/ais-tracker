@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { DeleteEvent } from "@/components/officer/DeleteEvent";
+import { OfficerBack } from "@/components/officer/OfficerBack";
 import { EventForm } from "@/components/officer/EventForm";
 import { eventFormValues } from "@/components/officer/eventFormValues";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -15,6 +16,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
   const impact = await getEventDeleteImpact(event.id);
   return (
     <>
+      <OfficerBack fallback="/officer/calendar" />
       <PageHeader title="Edit event" subtitle="Times are Miami time." />
       <EventForm initial={eventFormValues(event)} cancelHref={`/officer/events/${event.id}`} />
       <div className="mt-8">

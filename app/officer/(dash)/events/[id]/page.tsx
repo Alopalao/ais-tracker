@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { OfficerBack } from "@/components/officer/OfficerBack";
 import { BreakdownCard } from "@/components/officer/BreakdownCard";
 import { EventStatsTiles } from "@/components/officer/EventStatsTiles";
 import { OfficerEventDetail } from "@/components/officer/OfficerEventDetail";
@@ -26,14 +25,11 @@ export default async function OfficerEventPage({ params, searchParams }: {
   const [attendance, breakdown, questions] = await Promise.all([
     getEventAttendance(event.id), getEventBreakdown(event.id), listEventQuestionsForOfficer(event.id),
   ]);
-  const back = from === "calendar" ? { href: "/officer/calendar", label: "Calendar" } : { href: "/officer/events", label: "Events" };
   const checkInOpened = new Date(event.checkin_opens_at) <= new Date() || attendance.checked_in > 0;
 
   return (
     <>
-      <Link href={back.href} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm no-underline">
-        <ChevronLeft aria-hidden className="size-4" /> {back.label}
-      </Link>
+      <OfficerBack fallback={from === "calendar" ? "/officer/calendar" : "/officer/events"} />
       <div className="space-y-6">
         <OfficerEventDetail
           event={event} questions={questions} checkedIn={attendance.checked_in}
