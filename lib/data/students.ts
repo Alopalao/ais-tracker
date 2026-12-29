@@ -70,10 +70,11 @@ export async function getStudentDetail(id: string): Promise<StudentDetail | null
   return { student, stats: await getStudentStats(id), attended };
 }
 
-/** Names for "Check in by name" (door helpers see names only). */
+/** Names for "Check in by name" (door helpers see names only). Only people who can be checked in. */
 export async function listStudentNames() {
-  return must(await db().from("students").select("id, full_name, major, school_year").order("full_name")) as
-    Pick<Student, "id" | "full_name" | "major" | "school_year">[];
+  return must(await db().from("students").select("id, full_name, major, school_year")
+    .not("major", "is", null).not("school_year", "is", null).order("full_name")) as
+    { id: string; full_name: string; major: NonNullable<Student["major"]>; school_year: NonNullable<Student["school_year"]> }[];
 }
 
 export async function setStudentPaid(id: string, paid: boolean) {

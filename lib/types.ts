@@ -1,26 +1,29 @@
 // Row shapes returned by lib/data/*. Mirrors supabase/migrations.
 import type { Audience, EventType, Gender, Major, OfficerRole, SchoolYear } from "./constants";
 
+/** A person: every member, and every officer (an officer is a member with a role). */
 export type Student = {
   id: string;
   full_name: string;
+  /** Sign-in email. Members register with an FIU address; an officer row may use another. */
   fiu_email: string;
   phone: string | null;
-  major: Major;
-  school_year: SchoolYear;
+  /** Null only for an officer who hasn't added it yet; needed before a check-in. */
+  major: Major | null;
+  school_year: SchoolYear | null;
   gender: Gender | null;
   paid: boolean;
   email_confirmed: boolean;
   joined_at: string;
+  /** Null = member only. */
+  role: OfficerRole | null;
 };
 
-export type Officer = {
-  id: string;
-  email: string;
-  name: string;
-  role: OfficerRole;
-  active: boolean;
-};
+/** A signed-in person with officer access (see currentOfficer). */
+export type Officer = Student & { role: OfficerRole };
+
+/** Member profile is complete enough to check in (major and year are snapshotted on the day). */
+export const canCheckIn = (s: Pick<Student, "major" | "school_year">) => !!s.major && !!s.school_year;
 
 /** What members may see: never private_notes. */
 export type PublicEvent = {
@@ -55,7 +58,7 @@ export type StudentStats = {
 export type Benefit = { id: string; name: string; points_required: number; spots: number | null };
 
 export type CheckInResult = {
-  status: "new" | "already" | "closed";
+  status: "new" | "already" | "closed" | "incomplete";
   check_in_id: string | null;
   checked_in_at: string | null;
   points: number;

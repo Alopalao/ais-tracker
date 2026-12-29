@@ -16,8 +16,8 @@ export function StudentsTable({ rows, canEditPaid }: { rows: StudentRow[]; canEd
         {rows.map((s) => (
           <tr key={s.id}>
             <td><Link href={`/officer/students/${s.id}`} className="font-medium">{s.full_name}</Link></td>
-            <td>{s.major}</td>
-            <td>{s.school_year}</td>
+            <td>{s.major ?? "—"}</td>
+            <td>{s.school_year ?? "—"}</td>
             <td><PaidToggle studentId={s.id} paid={s.paid} canEdit={canEditPaid} /></td>
             <td className="text-right font-semibold tabular-nums">{s.events_attended}</td>
             <td className="text-muted">{s.last_checkin_at ? fmtDate(s.last_checkin_at) : "Never"}</td>

@@ -3,7 +3,8 @@ import { db, must } from "./db";
 import { newCode, sha256 } from "./crypto";
 import { sendEmail } from "./email";
 
-export type CodePurpose = "student" | "officer" | "confirm";
+/** "signin" for everyone (members and officers share one account); "confirm" for the welcome email. */
+export type CodePurpose = "signin" | "confirm";
 
 const TTL_MIN = 10;
 const CONFIRM_TTL_MIN = 60 * 24;
@@ -11,13 +12,9 @@ const MAX_ATTEMPTS = 5;
 const hash = (email: string, purpose: CodePurpose, code: string) => sha256(`${purpose}:${email}:${code}`);
 
 const MESSAGES: Record<CodePurpose, (code: string) => { subject: string; text: string }> = {
-  student: (code) => ({
+  signin: (code) => ({
     subject: `Your AIS sign-in code: ${code}`,
     text: `Your AIS Tracker sign-in code is ${code}.\n\nIt expires in ${TTL_MIN} minutes. If you didn't ask for it, ignore this email.`,
-  }),
-  officer: (code) => ({
-    subject: `Your AIS officer code: ${code}`,
-    text: `Your AIS Tracker officer code is ${code}.\n\nIt expires in ${TTL_MIN} minutes. If you didn't ask for it, ignore this email.`,
   }),
   confirm: (code) => ({
     subject: `Welcome to AIS: confirm your email (${code})`,

@@ -1,5 +1,5 @@
 // Officer role matrix. The only place role rules live: pages, actions and the sidebar
-// all ask `can(role, capability)`. Inactive officers never get a session at all.
+// all ask `can(role, capability)`. An officer is a member whose students.role is set; null = no officer access.
 import type { OfficerRole } from "../constants";
 
 const MATRIX = {

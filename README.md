@@ -22,7 +22,7 @@ app/
     questions/page.tsx          My questions
     profile/page.tsx            Profile
     events/[id]/page.tsx        Event detail + Ask the speaker
-  officer/login/page.tsx        officer sign-in
+  signin/page.tsx               sign-in for members and officers
   officer/(dash)/               officer area, sidebar (layout.tsx)
     page.tsx                    Overview
     live/page.tsx               Live event
@@ -37,7 +37,7 @@ components/
   checkin/   FirstTimeForm, CheckInSuccess, UpNextCard, NoEventOpen, UnpaidNote
   member/    BottomTabBar, PointsCard, BenefitsList, QuestionForm, ProfileForm, ...
   officer/   Sidebar, MonthGrid, EventForm, CheckInByName, LiveRefresher, StudentsTable, ...
-  auth/      CodeSignInForm (shared), MemberSignIn, OfficerSignIn
+  auth/      CodeSignInForm, SignIn
 lib/
   auth/permissions.ts   officer role matrix (the only place role rules live)
   actions/*.ts          server actions, one file per area, all validated with zod
@@ -46,7 +46,7 @@ lib/
   constants.ts          dropdown values (match the database enums)
   format.ts             dates in Miami time
 supabase/
-  migrations/           schema (4 files), applied in order
+  migrations/           schema (5 files), applied in order
   seed.sql              sample data
 ```
 
@@ -55,12 +55,18 @@ supabase/
 The browser never talks to the database. Every read and write goes through the Next.js server
 with the secret key, after the server has checked who is signed in:
 
-- **Sessions** are server-set, Secure, HttpOnly cookies (members: 400 days, officers: 30 days), so
-  Safari's 7-day purge of script-saved data doesn't sign members out.
+- **One account per person.** Officers are members with a role: `students.role` is `admin`,
+  `membership`, `officer` or `door_helper`, and null for members. Everyone signs in at `/signin`;
+  officers also get the dashboard, and their own points and check-ins like any member. An officer
+  who never registered as a member has no major or school year yet; the app asks for them before
+  their first check-in.
+- **Sessions** are server-set, Secure, HttpOnly cookies lasting 400 days, so Safari's 7-day purge
+  of script-saved data doesn't sign members out. Officer access also needs a sign-in within the
+  last 30 days.
 - **Members** only ever read their own rows, `events_public` (a view without `private_notes`) and
   `event_questions_for_member` (returns body, date and "is it mine", never names).
-- **Officers**: `lib/auth/permissions.ts` holds the role matrix. Deactivating an officer
-  (`active = false`) ends their access on their next click.
+- **Officers**: `lib/auth/permissions.ts` holds the role matrix. Setting someone's `role` back to
+  null ends their officer access on their next click; they stay a member.
 
   | Role | Can |
   |---|---|
@@ -114,7 +120,7 @@ to reopen the "open now" test event.
 
 Try it:
 - `/checkin` in a private window: the first-time form.
-- `/officer/login` with `aortegay@fiu.edu`: the code prints in the terminal.
+- `/signin` with `aortegay@fiu.edu`: the code prints in the terminal, and you land on the dashboard.
 - Other sample officers: `membership@example.com`, `officer@example.com` and `door@example.com` (door helper).
 
 ## Move the hosted project from the test build to v1
@@ -126,23 +132,38 @@ different columns, so the v1 migrations can't run on top of them. Its data was t
    ```sql
    drop table if exists check_ins, sessions, login_codes, events, students, officers cascade;
    ```
-2. Run the four files in `supabase/migrations/` in order (or `npx supabase link` then `npx supabase db push`).
+2. Run the files in `supabase/migrations/` in order (or `npx supabase link` then `npx supabase db push`).
 3. Optionally run `supabase/seed.sql` for sample data. Skip it in production and create the first admin instead (below).
 4. In Vercel, add the new optional `NEXT_PUBLIC_SUPABASE_*` variables if you want instant live updates.
 
 Old links keep working: `/e/<slug>` goes to `/checkin`, `/admin` to `/officer` and `/me` to `/`.
+
+## Move the hosted project to one people table (migration 5)
+
+If the hosted database already has migrations 1-4, run only
+`supabase/migrations/20261228000005_one_people_table.sql` in the SQL Editor (or `npx supabase db push`).
+It keeps all data: each active officer gets a role on their member row (matched by email) or a new
+row of their own, and the "which officer did it" records follow them. Members stay signed in;
+officers sign in once more. Deploy the app after the migration: this version needs it.
 
 ## Make the first admin
 
 In Supabase → SQL Editor:
 
 ```sql
-insert into officers (email, name, role) values ('you@fiu.edu', 'Your Name', 'admin')
-on conflict (email) do update set role = 'admin', active = true;
+insert into students (full_name, fiu_email, role, email_confirmed) values ('Your Name', 'you@fiu.edu', 'admin', true)
+on conflict (fiu_email) do update set role = 'admin';
 ```
 
-Then sign in at `/officer/login`. Add other officers the same way with role `membership`, `officer`
-or `door_helper`. Set `active = false` to remove someone.
+Then sign in at `/signin`. Add other officers the same way with role `membership`, `officer` or
+`door_helper` (it also promotes someone who is already a member). To remove someone's officer access:
+
+```sql
+update students set role = null where fiu_email = 'them@fiu.edu';
+```
+
+An officer added this way has no major or school year; they add them in Profile or at their first
+check-in. A member can't lose those two fields while their role is null (a database check).
 
 ## Editing benefit thresholds
 

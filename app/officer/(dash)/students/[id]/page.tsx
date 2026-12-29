@@ -27,7 +27,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
       </Link>
       <PageHeader
         title={student.full_name}
-        subtitle={`${student.major} · ${student.school_year} · ${student.fiu_email}${student.email_confirmed ? "" : " (not confirmed)"}`}
+        subtitle={`${student.major ?? "No major yet"} · ${student.school_year ?? "No year yet"} · ${student.fiu_email}${student.email_confirmed ? "" : " (not confirmed)"}`}
         action={<PaidToggle studentId={student.id} paid={student.paid} canEdit={can(officer.role, "editStudents")} />}
       />
       <div className="space-y-4">

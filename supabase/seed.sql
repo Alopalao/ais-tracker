@@ -3,12 +3,14 @@
 -- Sample people use made-up names; sample officers use example.com addresses.
 
 -- ---------- Officers: one per role ----------
-insert into officers (id, email, name, role) values
-  ('f0000000-0000-4000-8000-000000000001', 'aortegay@fiu.edu',        'Aldo Ortega',           'admin'),
-  ('f0000000-0000-4000-8000-000000000002', 'membership@example.com',  'Sample Membership Chair', 'membership'),
-  ('f0000000-0000-4000-8000-000000000003', 'officer@example.com',     'Sample Officer',        'officer'),
-  ('f0000000-0000-4000-8000-000000000004', 'door@example.com',        'Sample Door Helper',    'door_helper')
-on conflict (email) do update set role = excluded.role, active = true;
+-- Officers are rows in students with a role. These have no major or school year yet, so the
+-- app asks for them before their first check-in.
+insert into students (id, full_name, fiu_email, role, email_confirmed) values
+  ('f0000000-0000-4000-8000-000000000001', 'Aldo Ortega',             'aortegay@fiu.edu',       'admin',       true),
+  ('f0000000-0000-4000-8000-000000000002', 'Sample Membership Chair', 'membership@example.com', 'membership',  true),
+  ('f0000000-0000-4000-8000-000000000003', 'Sample Officer',          'officer@example.com',    'officer',     true),
+  ('f0000000-0000-4000-8000-000000000004', 'Sample Door Helper',      'door@example.com',       'door_helper', true)
+on conflict (fiu_email) do update set role = excluded.role;
 
 -- ---------- Students ----------
 insert into students (id, full_name, fiu_email, phone, major, school_year, gender, paid, email_confirmed, joined_at) values

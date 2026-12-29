@@ -1,7 +1,7 @@
 -- AIS Tracker: remove every table, view, function and type the app has created
 -- (test build and v1), so supabase/migrations/* can run on a clean project.
 --
--- DELETES ALL APP DATA. Run it in Supabase → SQL Editor, then run the four
+-- DELETES ALL APP DATA. Run it in Supabase → SQL Editor, then run the
 -- migration files in order. Safe to run more than once, including after a
 -- migration that failed halfway.
 --
@@ -13,7 +13,7 @@ begin;
 -- Views (v1)
 drop view if exists check_in_details, event_attendance, events_public, student_stats cascade;
 
--- Tables (test build + v1). Triggers and indexes go with them.
+-- Tables (test build + v1; officers only exists before migration 5). Triggers and indexes go with them.
 drop table if exists
   questions, points_log, benefits, check_ins, sessions, login_codes, events, students, officers
 cascade;

@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, LayoutDashboard, ListChecks, LogOut, MessagesSquare, Radio, Users } from "lucide-react";
-import { officerSignOut } from "@/lib/actions/officer-auth";
+import { CalendarRange, LayoutDashboard, ListChecks, LogOut, MessagesSquare, Radio, Smartphone, Users } from "lucide-react";
+import { signOut } from "@/lib/actions/auth";
 
 const NAV = [
   { href: "/officer", label: "Overview", icon: LayoutDashboard },
@@ -43,10 +43,17 @@ export function Sidebar({ allowed, name, roleLabel }: { allowed: string[]; name:
             );
           })}
         </ul>
+        <Link
+          href="/"
+          className="mt-1 flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/80 no-underline hover:bg-white/10 hover:text-white md:mt-3 md:border-t md:border-white/10 md:pt-3"
+        >
+          <Smartphone aria-hidden className="size-4" strokeWidth={1.75} />
+          My member page
+        </Link>
       </nav>
       <div className="flex items-center justify-between gap-2 border-t border-white/10 px-5 py-3 text-xs text-white/70">
         <span>Signed in as <span className="font-semibold text-white">{name}</span> · {roleLabel}</span>
-        <form action={officerSignOut}>
+        <form action={signOut}>
           <button type="submit" className="flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-white/80 hover:bg-white/10 hover:text-white">
             <LogOut aria-hidden className="size-4" strokeWidth={1.75} />
             <span className="sr-only md:not-sr-only">Sign out</span>

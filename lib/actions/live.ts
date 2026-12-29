@@ -13,6 +13,7 @@ export async function checkInByName(_prev: CheckInByNameState, form: FormData): 
   const eventId = String(form.get("event_id") ?? "");
   if (!isUuid(studentId) || !isUuid(eventId)) return { error: "Something went wrong. Refresh and try again." };
   const res = await recordCheckIn(studentId, eventId, "officer", officer.id);
+  if (res.status === "incomplete") return { error: "They need to add their major and school year first (Profile tab)." };
   revalidatePath("/officer/live");
   return { status: res.status === "already" ? "already" : "new", studentId };
 }

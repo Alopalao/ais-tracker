@@ -7,7 +7,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
 
-/** Two steps: email → 6-digit code. Shared by member and officer sign-in. */
+/** Two steps: email → 6-digit code. */
 export function CodeSignInForm({
   sendAction, verifyAction, emailLabel, emailPlaceholder, sentNote, next = "",
 }: {

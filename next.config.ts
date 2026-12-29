@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
       { source: "/admin", destination: "/officer", permanent: false },
       { source: "/admin/:path*", destination: "/officer", permanent: false },
       { source: "/me", destination: "/", permanent: false },
+      // Officers and members share one sign-in.
+      { source: "/officer/login", destination: "/signin?next=/officer", permanent: false },
     ];
   },
 };
