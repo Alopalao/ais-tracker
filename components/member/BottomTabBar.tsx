@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { BackToTab, rememberTab } from "@/components/ui/BackToTab";
+import { TabIcon } from "@/components/ui/TabIcon";
 import { CalendarDays, CircleUser, History, House, MessageCircleQuestion } from "lucide-react";
 
 const TABS = [
@@ -35,7 +36,7 @@ export function BottomTabBar() {
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium no-underline ${active ? "text-navy" : "text-muted"}`}
               >
-                <Icon aria-hidden className="size-5" strokeWidth={active ? 2.25 : 1.75} />
+                <TabIcon icon={Icon} className="size-5" strokeWidth={active ? 2.25 : 1.75} />
                 {label}
               </Link>
             </li>

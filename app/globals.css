@@ -27,3 +27,7 @@
   a { color: var(--color-navy); }
   :focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; }
 }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}

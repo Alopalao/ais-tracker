@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { CalendarRange, LayoutDashboard, ListChecks, LogOut, MessagesSquare, Radio, Smartphone, Users } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { rememberTab } from "@/components/ui/BackToTab";
+import { TabIcon } from "@/components/ui/TabIcon";
 import { OFFICER_TABS } from "./tabs";
 
 const ICONS = {
@@ -45,7 +46,7 @@ export function Sidebar({ allowed, name, roleLabel }: { allowed: string[]; name:
                     active ? "bg-amber text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  <Icon aria-hidden className="size-4" strokeWidth={1.75} />
+                  <TabIcon icon={Icon} className="size-4" strokeWidth={1.75} />
                   {label}
                 </Link>
               </li>
@@ -56,7 +57,7 @@ export function Sidebar({ allowed, name, roleLabel }: { allowed: string[]; name:
           href="/"
           className="mt-1 flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/80 no-underline hover:bg-white/10 hover:text-white md:mt-3 md:border-t md:border-white/10 md:pt-3"
         >
-          <Smartphone aria-hidden className="size-4" strokeWidth={1.75} />
+          <TabIcon icon={Smartphone} className="size-4" strokeWidth={1.75} />
           My member page
         </Link>
       </nav>
