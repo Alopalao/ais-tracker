@@ -3,23 +3,27 @@ import { useState } from "react";
 import Link from "next/link";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { inputClass } from "@/components/ui/Field";
-import { TERMS, type TermFilter } from "@/lib/terms";
+import { Input, inputClass } from "@/components/ui/Field";
+import { MAX_YEAR, MIN_YEAR, TERMS, type TermFilter } from "@/lib/terms";
 
 type Row = { key: number; term: string; year: string };
 
+/** "all" in the URL is an empty year box. */
+const yearText = (y: TermFilter["year"]) => (y === "all" ? "" : String(y));
+
 /**
- * Term + year rows; add as many as needed (e.g. Fall 2026 and Spring 2027). Either dropdown can be
- * "All". A plain GET form: the choice lives in the URL, so it can be bookmarked or shared.
+ * Term + year rows; add as many as needed (e.g. Fall 2026 and Spring 2027). Term can be "All terms";
+ * an empty year box means all years, and years before 2000 are refused.
+ * A plain GET form: the choice lives in the URL, so it can be bookmarked or shared.
  */
-export function EventTermFilters({ rows: initial, years, current }: { rows: TermFilter[]; years: number[]; current: TermFilter }) {
-  const [rows, setRows] = useState<Row[]>(() => initial.map((r, i) => ({ key: i, term: String(r.term), year: String(r.year) })));
+export function EventTermFilters({ rows: initial, current }: { rows: TermFilter[]; current: TermFilter }) {
+  const [rows, setRows] = useState<Row[]>(() => initial.map((r, i) => ({ key: i, term: String(r.term), year: yearText(r.year) })));
   const [nextKey, setNextKey] = useState(initial.length);
 
   const update = (key: number, field: "term" | "year", value: string) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
   const add = () => {
-    setRows((rs) => [...rs, { key: nextKey, term: String(current.term), year: String(current.year) }]);
+    setRows((rs) => [...rs, { key: nextKey, term: String(current.term), year: yearText(current.year) }]);
     setNextKey((k) => k + 1);
   };
   const remove = (key: number) => setRows((rs) => rs.filter((r) => r.key !== key));
@@ -35,10 +39,20 @@ export function EventTermFilters({ rows: initial, years, current }: { rows: Term
               {TERMS.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
             <label className="sr-only" htmlFor={`year-${r.key}`}>Year {i + 1}</label>
-            <select id={`year-${r.key}`} name="year" value={r.year} onChange={(e) => update(r.key, "year", e.target.value)} className={`${inputClass} w-auto min-w-32`}>
-              <option value="all">All years</option>
-              {years.map((y) => <option key={y} value={String(y)}>{y}</option>)}
-            </select>
+            <Input
+              id={`year-${r.key}`}
+              name="year"
+              type="number"
+              inputMode="numeric"
+              min={MIN_YEAR}
+              max={MAX_YEAR}
+              step={1}
+              placeholder="All years"
+              title={`A year from ${MIN_YEAR}, or leave empty for all years`}
+              value={r.year}
+              onChange={(e) => update(r.key, "year", e.target.value)}
+              className="w-32"
+            />
             {rows.length > 1 && (
               <button
                 type="button"
@@ -56,7 +70,7 @@ export function EventTermFilters({ rows: initial, years, current }: { rows: Term
         <Button type="button" variant="ghost" onClick={add}><Plus aria-hidden className="size-4" /> Add another term</Button>
         <Button type="submit" variant="secondary">Apply</Button>
         <Link href="/officer/events" className="px-2 text-sm">Current term</Link>
-        <Link href="/officer/events?term=all&year=all" className="px-2 text-sm">All events</Link>
+        <Link href="/officer/events?term=all&year=" className="px-2 text-sm">All events</Link>
       </div>
     </form>
   );

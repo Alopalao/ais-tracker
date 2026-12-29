@@ -17,6 +17,11 @@ export function termOf(when: string | Date): { term: Term; year: number } {
 /** One filter row: a term and a year, either of which may be "all". */
 export type TermFilter = { term: Term | "all"; year: number | "all" };
 
+/** Years typed in the filter: four digits, from MIN_YEAR. Empty means all years. */
+export const MIN_YEAR = 2000;
+export const MAX_YEAR = 2100;
+export const isTermYear = (y: string) => /^\d{4}$/.test(y.trim()) && Number(y) >= MIN_YEAR && Number(y) <= MAX_YEAR;
+
 const list = (v: string | string[] | undefined) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 
 /**
@@ -32,7 +37,7 @@ export function parseTermFilters(term: string | string[] | undefined, year: stri
     const y = years[i] ?? "all";
     rows.push({
       term: (TERMS as readonly string[]).includes(t) ? (t as Term) : "all",
-      year: /^\d{4}$/.test(y) ? Number(y) : "all",
+      year: isTermYear(y) ? Number(y) : "all",
     });
   }
   if (rows.length === 0) rows.push(termOf(now));

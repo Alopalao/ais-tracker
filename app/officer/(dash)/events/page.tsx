@@ -19,14 +19,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const events = all.filter((e) => inTerms(e.starts_at, filters));
   const attendance = await getAttendance(events.map((e) => e.id));
 
-  // Every year that has an event, plus this year, newest first.
-  const eventYears = all.map((e) => termOf(e.starts_at).year);
-  const years = [...new Set([current.year, ...eventYears])].sort((a, b) => b - a);
-
   return (
     <>
       <PageHeader title="Events" subtitle={`${filters.map(termLabel).join(" + ")} · ${plural(events.length, "event")}`} />
-      <EventTermFilters key={JSON.stringify(filters)} rows={filters} years={years} current={current} />
+      <EventTermFilters key={JSON.stringify(filters)} rows={filters} current={current} />
       <EventsTable events={events} attendance={attendance} now={now} />
     </>
   );
